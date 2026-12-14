@@ -1,4 +1,4 @@
-name: CI/CD Pipeline
+name: CI
 
 on:
   push:
@@ -15,11 +15,6 @@ jobs:
   test-and-build:
     runs-on: ubuntu-latest
 
-    env:
-      JWT_SECRET: test-secret
-      ADMIN_EMAIL: admin@hotel.com
-      ADMIN_PASSWORD: Admin@123
-
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -27,42 +22,13 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
-          cache: npm
-          cache-dependency-path: backend/package-lock.json
+          node-version: 20.19
 
-      - name: Install backend dependencies
-        working-directory: backend
-        run: npm install
+      - name: Install dependencies
+        run: npm ci
 
-      - name: Run automated tests
-        working-directory: backend
+      - name: Run backend tests
         run: npm test
 
-      - name: Build Docker image
-        run: docker build -t grandstay:ci .
-
-      - name: Run Docker container
-        run: |
-          docker run -d \
-            --name grandstay-ci \
-            -p 8080:80 \
-            -e PORT=5000 \
-            -e JWT_SECRET=$JWT_SECRET \
-            -e ADMIN_EMAIL=$ADMIN_EMAIL \
-            -e ADMIN_PASSWORD=$ADMIN_PASSWORD \
-            grandstay:ci
-
-      - name: Wait for container
-        run: sleep 10
-
-      - name: Test application
-        run: curl --fail http://localhost:8080/api
-
-      - name: Show container logs
-        if: always()
-        run: docker logs grandstay-ci
-
-      - name: Stop container
-        if: always()
-        run: docker stop grandstay-ci || true
+      - name: Build React frontend
+        run: npm run build

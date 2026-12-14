@@ -1,0 +1,15 @@
+{
+  "name": "grandstay",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev:backend": "npm run dev --workspace=hotel-management-backend",
+    "dev:frontend": "npm run dev --workspace=grandstay-frontend",
+    "build": "npm run build --workspace=grandstay-frontend",
+    "test": "npm test --workspace=hotel-management-backend"
+  }
+}
